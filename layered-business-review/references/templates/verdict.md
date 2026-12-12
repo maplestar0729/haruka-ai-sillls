@@ -8,10 +8,10 @@
 | --- | --- | --- |
 | RECHECK_EVIDENCE | 可合法補足的必要證據缺口、反證、漏驗、矛盾或格式問題 | 派獨立蒐證 → 再裁決 |
 | FIX_REQUIRED | 已確認且已授權的問題，需最小修復；已完成不依賴修復的可行驗收，或修復是解鎖後續驗證的必要前提 | 交白名單修復 → 模型 1 建重驗 Brief → 獨立蒐證 → 再裁決 |
-| PASS | 本段所有必要驗收充分通過，無未處理的必要授權範圍內問題 | Final Report → 驗後提交／歸檔 |
+| PASS | SCOPE PASS，且本段所有必要驗收充分通過，無未處理的必要授權範圍內問題 | Final Report → 驗後提交／歸檔 |
 | BLOCKED | 可行驗收及授權修復已完成，剩餘確有客觀障礙、必要授權缺口或依賴缺失 | Final Report → 依遇鎖方針交付、續推無相依段 |
 
-四種路由互斥。個別 AC/R 的 BLOCKED 或 FAIL 不直接等於終端 BLOCKED；仍可驗或可修則繼續。已有充分且有效的 PASS／FAIL 不重跑；必要補驗／修復不限輪次，未充分的舊判定不能用來禁止重驗。
+四種路由互斥；SCOPE 是獨立裁決，不另建第五種路由。邊界先行結果若需後續業務蒐證，以 RECHECK_EVIDENCE 交接剩餘職責；可安全移除且已授權的本次 EXTRA／越權以 FIX_REQUIRED 交修。SCOPE 非 PASS 不得回終端 PASS；必要性疑義無法安全解決時保留在 BLOCKED，繼續其他可行項。個別 AC/R 的 BLOCKED 或 FAIL 不直接等於終端 BLOCKED；仍可驗或可修則繼續。已有充分且有效的 PASS／FAIL 不重跑；必要補驗／修復不限輪次，未充分的舊判定不能用來禁止重驗。
 
 ## 共通回傳（所有路由）
 
@@ -21,6 +21,8 @@ REVIEW_ID: <id>
 IMPLEMENTATION: COMPLETE | PARTIAL | BLOCKED
 REVIEWED_VERSION: <HEAD／工作樹比對終點>
 READINESS: READY | READY WITH MINOR ISSUES | NOT READY | UNVERIFIED
+SCOPE: PASS | FAIL | UNVERIFIED
+SCOPE_COUNTS: <REQUIRED/PRESERVE/NECESSARY/EXTRA/UNVERIFIED、確認越權數、掃描完整性；非缺陷統計>
 COVERAGE: <AC/R 主項及必要子項各自 P/F/B；尚未完整時明示暫計>
 NEXT_BRIEF_PATH: <RECHECK_EVIDENCE 必填；其餘無>
 FINAL_REPORT_PATH: <PASS/BLOCKED 終端必填；其餘無>
@@ -47,7 +49,7 @@ FIX_ORDER:
   需求／既有契約依據: <原始來源>
   觸發／預期／實際: <確認的可達斷點>
   根因／位置: <file:line>
-  最小正確修法: <只修已授權偏離>
+  最小正確修法: <只修已授權偏離；本次多餘實作優先安全移除，不加例外維持它>
   必須保留的行為: <權限、成功／失敗、資料、狀態及副作用>
   必要重驗: <受影響 ID、consumer、證據與預期終點>
 ALLOWED_FILES_WHITELIST:
@@ -62,7 +64,7 @@ REMAINING_IDS: <其他未完成／受阻／待補驗 ID>
 
 ```text
 DEPENDENCY_IMPACT: <已滿足／受阻的具體後續依賴及條件；無則明示>
-COMMIT_SCOPE: <可安全提交的本段變更與排除；不可分離則明示>
+COMMIT_SCOPE: <可安全本機保存的本段變更與排除；SCOPE 非 PASS 不得視為正式合併許可；不可分離則明示>
 ARCHIVE_ELIGIBILITY: <工程全部完成與專案治理的核實結果，非自動 READY>
 UNRESOLVED: <已確認未修問題、客觀阻礙、待授權與未驗項／續作條件；無則明示>
 ```
