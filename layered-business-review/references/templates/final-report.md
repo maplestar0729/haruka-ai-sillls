@@ -5,7 +5,7 @@
 
 ## 1. 驗收結論
 
-- Review ID、目標版本／Diff、驗收範圍、授權、證據限制及收尾依據。
+- Review ID、目標版本／Diff、驗收範圍、授權、證據限制及收尾依據。編排時標明 UNIT／PLAN；整案最終報告列全部 Work Units 實裝與驗收狀態、累積 Diff、跨 Unit 終點、有效前段證據及整案提交資格（依 verdict.md），不以 Unit PASS 代替整案 PASS。
 - 整體 `READY / READY WITH MINOR ISSUES / NOT READY / UNVERIFIED`、理由與本次必要終點。
 - 完整 AC/R 與必要子情境各自 `PASS / FAIL / BLOCKED` 數；必要分母及排除數。不可將重跑或重複情境加總，不以通過率替代 READY。
 - 確認根因數／受影響行為數及各邊界裁決分類數，分清計數單位。
