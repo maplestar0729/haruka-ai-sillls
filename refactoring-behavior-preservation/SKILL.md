@@ -7,6 +7,8 @@ description: 在重構、替換 Provider／Store／Service 或遷移跨模組行
 
 若本 Session 尚未讀過，先讀[共用工作原則](../_shared/context.md)。若專案 `AGENTS.md` 已明言無獨立規範檔，直接跳過搜尋；否則讀專案指定的適用重構規範。專案未另訂時依下列 Gate；不為純新功能虛構舊行為，也不因碰到共享模組就擴張到未受影響的功能。保留可觀察行為與契約，不要求保留舊架構；保留行為不能覆蓋使用者已明確否定或授權變更的規則。
 
+一般新功能若直接影響既有業務行為，亦依共用業務行為變更邊界做必要的修改前後比對；非重構任務沿用既有計畫的行為邊界、AC 與 Diff，不強制建立完整 Ledger、Matrix 或獨立 Reviewer。若實際涉及行為遷移／替換／重構，仍依以下 Gate，不因任務名稱為新功能而跳過。比對不擴張到無關行為。
+
 ## G1 — 修改前基準
 
 - 固定可查核 base SHA／不可變來源、目前工作樹與授權變更。無可信舊版標 `BASELINE UNVERIFIED`，不能拿計畫、報告或另一專案冒充。
@@ -15,7 +17,7 @@ description: 在重構、替換 Provider／Store／Service 或遷移跨模組行
 
 ## G2 — 實作者遷移稽核
 
-- 以 base→final 比對新增／修改／刪除／rename，逐項查消失或替換的邏輯、條件、狀態、例外和副作用，從舊 consumer 反向確認新接線可達。不只看主要成案流程或函式存在。
+- 以 base→final 比對新增／修改／刪除／rename，逐項查新增、消失或替換的邏輯、條件、狀態、例外和副作用，從舊 consumer 反向確認新接線可達。不只看主要成案流程或函式存在。
 - 把 BP ID 對到 final 位置和實際測得的證據。無去向標 `GAP／BLOCKED`，僅 source 或 build 標 `STATIC ONLY`；版面與資料層各自區分 `PASS／STATIC ONLY／FAIL／UNVERIFIED／BLOCKED`。不新增越過原授權的驗證或被排除的防護。
 
 ## G3 — 獨立回歸審查
