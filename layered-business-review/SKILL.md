@@ -5,9 +5,19 @@ description: 將業務驗收與問題調查拆為前置 Diff 盤點、統一 Bri
 
 # 分層業務驗收與細節調查
 
-先讀[共用工作原則](../_shared/context.md)、[驗收方法](../_shared/business-acceptance.md)、[共用審查規格](../_shared/review-spec.md)及[交接檔格式](references/handoff-templates.md)。只要求檢視或修改技能時，不啟動產品驗收。本技能是使用者指定的分層驗收流程；不得將其獨立分工、交接文件或裁決程序反向套用為一般規劃、實作、自檢或修復的強制關卡。業務行為變更邊界依共用工作原則執行。
+先讀[共用工作原則](../_shared/context.md)、[驗收方法](../_shared/business-acceptance.md)、[共用審查規格](../_shared/review-spec.md)；依目前職責／階段讀取下列共用模板。只要求檢視或修改技能時，不啟動產品驗收。本技能是使用者指定的分層驗收流程；不得將其獨立分工、交接文件或裁決程序反向套用為一般規劃、實作、自檢或修復的強制關卡。業務行為變更邊界依共用工作原則執行。
 
 使用者明示 `SCOPE_ONLY` 時，僅執行獨立靜態邊界與必要性稽核、反證及最終裁決，沿用原基準及共用規格；不強制實機、工程或完整 AC/R，非本次職責明示不適用，READINESS 標 UNVERIFIED（業務未驗收），另交 SCOPE 結果。仍保留唯讀及獨立性；不新增報告種類。
+
+## 共用模板（依職責／階段讀取）
+
+- 統一 Brief：[brief.md](references/templates/brief.md)。
+- 靜態／實機／工程蒐證：[evidence.md](references/templates/evidence.md)。
+- 補驗及修碼後回歸：[recheck-brief.md](references/templates/recheck-brief.md)。
+- 主程序最終報告：[final-report.md](references/templates/final-report.md)。
+- 僅上層編排的路由回傳：[verdict.md](references/templates/verdict.md)。
+
+同輪文件使用相同 review-id，正式交付不覆寫。模板為必要資訊，可依任務規模合併表格或 Evidence，不強制空職責文件；文件數、交接方式及摘要篇幅不限制補驗、重跑或委派次數。原始 Log 僅留必要去敏摘錄，不另存非必要附件。不要求各代理預讀所有模板。
 
 ## 路徑、命名與交付
 

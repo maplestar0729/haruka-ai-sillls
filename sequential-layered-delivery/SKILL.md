@@ -13,8 +13,7 @@ description: 以便宜主程序純路由、模型 1 高標準獨立審查裁決�
 - 分層驗收技能：`../layered-business-review/SKILL.md`
 - 共用驗收方法：`../_shared/business-acceptance.md`
 - 共用審查規格：`../_shared/review-spec.md`
-- 驗收正本模板（含 Final Report）：`../layered-business-review/references/handoff-templates.md`
-- 編排交接模板：`../layered-business-review/references/templates/{brief,evidence,recheck-brief,verdict}.md`
+- 共用審查模板（依職責／階段讀取，不另維護編排副本）：`../layered-business-review/references/templates/` 下的 [brief.md](../layered-business-review/references/templates/brief.md)、[evidence.md](../layered-business-review/references/templates/evidence.md)、[recheck-brief.md](../layered-business-review/references/templates/recheck-brief.md)、[final-report.md](../layered-business-review/references/templates/final-report.md) 及 [verdict.md](../layered-business-review/references/templates/verdict.md)。下文 `templates/` 均指此共用目錄。
 
 ## 最高優先級與防中斷紅線
 
@@ -55,14 +54,14 @@ description: 以便宜主程序純路由、模型 1 高標準獨立審查裁決�
 #### 2.1 模型 1：建立統一 Brief（階段 0–1）
 
 - 交原始計畫／需求、最新糾正、本段 Work Units、依賴、Step 1 摘要、`git diff --stat`、計畫原基準與本段實裝前基準、當前 HEAD／工作樹、已確認授權／排除及報告目錄。具足夠前置摘要才跳過獨立前置 Diff 盤點；否則依分層技能補做。
-- 模型 1 載入 `layered-business-review` 與其 `handoff-templates.md`、共用驗收方法／審查規格，以及 `templates/brief.md` 交接補充。以使用者需求、既有契約、原始計畫及 Diff 影響範圍建立 AC/R → 獨立必要子情境，鎖定入口、角色、狀態、必要終點、證據層級、SUS 與分工。必須包含本應允許的成功情境、範圍內失敗及必要回歸；不得因是中間 Unit 強制驗尚未授權或排定的下一業務階段，需跨 Unit 的終點列延後依賴並於具備時補驗。
+- 模型 1 載入 `layered-business-review` 、共用驗收方法／審查規格，以及共用 `templates/brief.md`。以使用者需求、既有契約、原始計畫及 Diff 影響範圍建立 AC/R → 獨立必要子情境，鎖定入口、角色、狀態、必要終點、證據層級、SUS 與分工。必須包含本應允許的成功情境、範圍內失敗及必要回歸；不得因是中間 Unit 強制驗尚未授權或排定的下一業務階段，需跨 Unit 的終點列延後依賴並於具備時補驗。
 - 同段建立 `review-id = yyyyMMddHHmmss-<slug>`（取本機時間，slug 可辨識計畫／Unit）。保存真正的原始基準，不以修復後 HEAD 取代；從同一 Review ID 管理所有後續證據。
 - 回傳 `BRIEF_PATH`、`REVIEW_ID`、AC/R 主項與子項數、各職責的派工（含明確對應模型 3 或模型 1 獨立實例）及 Evidence 目標路徑，精簡即可，不貼 Brief 全文。分工及範圍內授權不可因摘要截斷。
 
 #### 2.2 獨立子代理：靜態／實機／工程蒐證（模型 3 為主，階段 2）
 
 - 主程序按模型 1 的指派派出未參與實作或修復的獨立實例。階段 2 實機驗收操作、靜態 Diff 審查與工程驗證預設均派給模型 3 的獨立實例；必要的高風險靜態審查或工程驗證可依 2.1 分工交模型 1 的獨立實例，不派給模型 2。職責不等於固定三個 Agent；允許依前後端／模組分開，確保合計覆蓋指定完整 Diff 並追跨層 consumer。
-- 交原 Brief、最新 Recheck Brief（若有）、相關有效／相反 Evidence 路徑、原始需求與計畫、基準及修補 Diff、授權、分工、`handoff-templates.md` 和 `templates/evidence.md`。要求載入分層技能與共用規格；嚴格唯讀產品，僅用授權正常入口建立／操作測試資料，不提修法、不改 code、不 commit。沿用合法會話；普通角色證據不能用 Admin 替代，UI 先攔截不等於已實收後端拒絕。
+- 交原 Brief、最新 Recheck Brief（若有）、相關有效／相反 Evidence 路徑、原始需求與計畫、基準及修補 Diff、授權、分工、共用 `templates/evidence.md`。要求載入分層技能與共用規格；嚴格唯讀產品，僅用授權正常入口建立／操作測試資料，不提修法、不改 code、不 commit。沿用合法會話；普通角色證據不能用 Admin 替代，UI 先攔截不等於已實收後端拒絕。
 - 靜態組先查基準、再讀分派的完整 Diff，逐項反查新增／修改／移除的業務行為，包含權限放寬、限制、防呆、狀態鎖、資料語意、顯示、計算及副作用；分開判定計畫符合度、原始需求授權、既有契約及可達性。依賴、SUS、可達性及反證須追到直接 consumer，不因計畫有寫就補授權。相同根因可合併，但不同受影響操作／角色／狀態／資源逐項保留。
 - 邊界優先：先交靜態獨立必要性盤點（base-first、不先讀作者結論；包含競態／重複防禦等 EXTRA），由模型 1 依共用規格作 SCOPE 裁決，再放行受其影響的實機情境。可安全獨立的工程／業務蒐證仍可進行。已確認可安全移除且在授權內的本次多餘邏輯先進 FIX_REQUIRED；有具體可補證缺口進 RECHECK_EVIDENCE。不可處理的邊界項留在最終裁決，不得以其存在改寫 AC/R 預期；其他合法必要項繼續。修復後重查修補與原始基準至 final 的淨 Diff，重新裁決 SCOPE。沿用同一 Review ID 與既有報告，不另增角色或人工核准。
 - 實機組依合法正常入口驗到必要終點；分列 UI／HTTP／背景工作終態／持久化回讀／成品等證據。工程組執行必要命令前核實副作用，安全隔離運行服務使用的輸出；分開環境準備、工具失敗與產品失敗。各職責不得以自己的證據替其他職責宣告通過。
@@ -92,7 +91,7 @@ description: 以便宜主程序純路由、模型 1 高標準獨立審查裁決�
 **`VERDICT: PASS` — 本段全部必要驗收通過**
 
 - `SCOPE: PASS` 且全部本段必要 AC/R 已獲充分有效證據、適用獨立驗收已完成、沒有須修復的授權範圍內問題或未決必要條件；尚不屬本段的跨 Unit 依賴另列，不能把此段 PASS 說成整份計畫最終 READY。
-- 模型 1 依 `handoff-templates.md` 產出唯一有效 `-final-report.md`，整合本段實裝狀態、AC/R 矩陣、Findings、邊界清單、工程證據、覆蓋缺口、資料狀態、證據索引與撤回／取代關係。回傳 `FINAL_REPORT_PATH`、`READINESS`、統計及提交範圍建議，進 Step 3。即使沒有缺陷也必須產出 Final Report。
+- 模型 1 依 `templates/final-report.md` 產出唯一有效 `-final-report.md`，整合本段實裝狀態、AC/R 矩陣、Findings、邊界清單、工程證據、覆蓋缺口、資料狀態、證據索引與撤回／取代關係。回傳 `FINAL_REPORT_PATH`、`READINESS`、統計及提交範圍建議，進 Step 3。即使沒有缺陷也必須產出 Final Report。
 
 **`VERDICT: BLOCKED` — 可行工作已完成，剩餘客觀受阻**
 

@@ -1,16 +1,16 @@
-# 審查 Brief 模板（編排交接）
+# 審查 Brief 模板
 
-適用 `sequential-layered-delivery`。以[分層審查交接正本](../handoff-templates.md)的 Brief、Coverage Ledger 與分工為準；本檔是編排所需附加欄位，不另產第二份 Brief，也不取代新版驗收規格。
+`layered-business-review` 與 `sequential-layered-delivery` 共用。依實際分工合併表格，不另產第二份 Brief；編排回傳區塊僅於上層路由需要時使用。審查標準依共用規格。
 
 ## 文件內容：`<review-id>-brief.md`
 
-- **Review ID／建立時間**：`yyyyMMddHHmmss-<slug>`／本機時間與時區。
+- **Review ID／建立時間**：`yyyyMMddHHmmss-<slug>`／`yyyy-MM-dd HH:mm:ss`（本機時間，含時區）。
 - **Plan／Unit ID、原始計畫路徑及本段 Work Units**：
 - **需求依據與最新糾正**：原始使用者指令、已採納需求、既有契約、計畫章節；原始來源缺失明示未知。計畫不自我授權。
 - **目標環境／版本／合法角色**：repo、branch、HEAD、運行版本可確認程度、測試工具、入口及樣本。
 - **Diff 基準**：計畫原始基準、本段實裝前基準（含未提交差異）、當前比對終點、另案／原有變更排除、必要跨 Unit consumer 及前段有效證據。原始基準不能在修復時被替換。
 - **實作摘要**：實際 `git diff --stat`、已完成／剩餘 Unit、工程結果、G1/G2/G3 適用狀況、必要偏離、業務變更；作者摘要只是查核線索，獨立靜態組先自建 base 預期及必要性盤點後才比較作者結論。
-- **當次授權、排除、外部前提與依賴**：實際授權的測試資料、AI、UI、API、服務／DB、工程命令；未決產品規則與跨 Unit 延後終點。無人值守不代表可擴權。
+- **當次授權、排除、外部前提與依賴**：實際授權的測試資料、資料異動、AI、交易、會話、UI、API、服務／DB、工程命令；未決產品規則與跨 Unit 延後終點。無人值守不代表可擴權。
 
 ## Coverage Ledger
 
@@ -26,7 +26,7 @@
 - **職責分派及 Evidence 路徑**：靜態完整 Diff 可分區、實機、工程；實際模型與獨立實例、可並行或互斥的操作、資料及授權界線。
 - **已取得的證據索引與尚須實測項**：歷次有效獨立證據（如有），不能沿用作者自簽結論冒充獨立驗收。
 
-## 模型 1 回傳主程序（不貼 Brief 全文）
+## 編排模式：模型 1 回傳主程序（不貼 Brief 全文）
 
 ```text
 REVIEW_ID: <id>
