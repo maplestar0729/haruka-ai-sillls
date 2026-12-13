@@ -36,6 +36,7 @@ SUMMARY: <精簡結論，含實際受阻與未決；不得宣告未驗證結果�
 ### `RECHECK_EVIDENCE` 附加欄位
 
 ```text
+AC_R_BASIS: <同補驗 Brief：本次 ID → 需釐清的判定與缺口 → 取證終點；新增必驗項另附來源或影響鏈。純 SCOPE／工程／格式補查列對應缺口即可>
 ASSIGNMENTS: <職責、模型、Evidence 目標路徑及必要順序>
 EVIDENCE_PATHS: <原 Brief 與相關有效／相反 Evidence 路徑>
 REMAINING_IDS: <待補驗／待修復／跨 Unit 延後的 ID>
@@ -66,7 +67,7 @@ REMAINING_IDS: <其他未完成／受阻／待補驗 ID>
 
 ```text
 DEPENDENCY_IMPACT: <已滿足／受阻的具體後續依賴及條件；無則明示>
-COMMIT_ELIGIBILITY: ELIGIBLE | NOT_ELIGIBLE <整案資格及依據／缺口；UNIT 一律 NOT_ELIGIBLE>
+COMMIT_ELIGIBILITY: ELIGIBLE | NOT_ELIGIBLE <整案資格；如受阻列必要 ID 與未滿足的要求、SCOPE 或工程缺口。觀察與排除不作阻擋理由；UNIT 一律 NOT_ELIGIBLE>
 COMMIT_SCOPE: <僅 PLAN PASS 且 ELIGIBLE 時列完整已驗收的計畫累積變更及排除；其他填無>
 ARCHIVE_ELIGIBILITY: <工程全部完成與專案治理的核實結果，非自動 READY>
 UNRESOLVED: <已確認未修問題、客觀阻礙、待授權與未驗項／續作條件；無則明示>
