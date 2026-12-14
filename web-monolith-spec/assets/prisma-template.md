@@ -189,7 +189,7 @@ dist/
 
 下列順序為操作規格，實際執行須具備當次授權：
 
-1. **安裝與離線生成**：於 `sources/backends/` 執行 `pnpm install --frozen-lockfile --prod=false`（首次無 lockfile 用 `pnpm install`），接著執行 `pnpm run db:generate`（`prj-build.ps1 -i` 與 `deploy-backend.sh -i` 已自動串接此離線生成步驟）。
+1. **安裝與離線生成**：於 `sources/backends/` 執行 `pnpm install --frozen-lockfile --prod=false`（首次無 lockfile 用 `pnpm install`），接著明確執行 `pnpm run db:generate`。`prj-build.ps1` 與 `deploy-backend.sh` 的 `-i` 只控制安裝。後端部署僅在非 `-r` 且指定 `--db` 時生成，並於建置成功後同步 DB；不可用 `--db` 代替單純離線生成。首次建置與部署順序見[架構設計 §6](../references/web-monolith.md#6-本地-powershell-與-linux-部署腳本)。
 2. **工程檢查**：生成後執行 `check:boundaries`、`typecheck`、`lint`、`build`。
 3. **Schema 同步**：更新 `.prisma` → 執行 `db:generate` → 通過靜態與 build 檢查 → 取得當次 DB 授權後再執行 `db:push`（或 `prj-db-sync.ps1`）。不自行接受資料損失或執行未授權重設。
 4. **部署**：普通部署與 `-r` 重啟不執行 `db:push`；僅在明確帶 `--db` 時於 build 後停 PM2、執行 `db:push` 再啟動。

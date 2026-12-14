@@ -59,16 +59,18 @@
 
 ### 後端驗證鏈（外部身分 → 本地帳號 → 無狀態 JWT）
 
-1. 前端透過 Firebase Web SDK 完成產品指定的登入方式（如 Email／Password、Google 等），取得 Firebase `idToken`。
-2. `POST /v1/auth/login`：後端 `IdentityVerifier` 單次呼叫 Firebase Admin `verifyIdToken(idToken, true)` 並檢查 `email_verified`，不信任前端自報 UID／email；`IdentityUserResolver` 查詢本地 `users`（若已有同 email 且 `firebaseUid: null` 則自動安全綁定），尚無帳號時回傳 `{ requiresRegistration: true }`。
-3. `POST /v1/auth/register`：以已驗證 Firebase 身分建立或綁定本地帳號並簽發產品 JWT（`@nestjs/jwt`＋`@nestjs/passport`）。
+以下為 `maple-architecture` 的契約，列出後端路徑；前端透過 `/api` 代理呼叫，轉送時移除該前綴。其他產品沿用各自已確認的登入方式與註冊條件。
+
+1. 前端透過 Firebase Web SDK 取得 `idToken`。範本採 Email／Password，支援驗信、重寄與忘記密碼。
+2. `POST /v1/auth/login`：一般登入只送 `{ idToken }`。後端 `IdentityVerifier` 單次呼叫 Firebase Admin `verifyIdToken(idToken, true)` 並檢查 `email_verified`，不信任前端自報 UID／email；`IdentityUserResolver` 查詢本地 `users`（若已有同 email 且 `firebaseUid: null` 則自動安全綁定），尚無帳號時回傳 `{ requiresRegistration: true }`。
+3. `POST /v1/auth/register`：`/welcome` 提供公開的 `/terms` 與 `/privacy-policy` 連結。註冊嚴格只收 `{ idToken, acceptTerms, acceptPrivacyPolicy }`，兩項同意均為布林 `true` 才核驗身分、建立或綁定本地帳號並簽發產品 JWT（`@nestjs/jwt`＋`@nestjs/passport`）。成功後保存 JWT 並以 `/me` 回讀；結果不明須重新登入確認。
 4. `GET /v1/auth/me` 與業務 API：透過 `JwtAuthGuard`＋`@CurrentUser()` 驗證無狀態產品 JWT，並確認本地帳號存在、`status === "active"` 且 `!isDeleted`；不以 Firebase token 直接呼叫業務 API。
-5. **本機開發自動登入（可選，預設關閉）**：`POST /v1/auth/local-development-login` 僅在後端同時符合 `NODE_ENV="development"`、loopback 連線且設定 `DEV_AUTO_LOGIN_EMAIL`，且前端符合 `DEV`、`localhost`/`127.0.0.1`、`VITE_DEV_AUTO_LOGIN=true` 且無既有 token 時嘗試一次，失敗靜默退回正常未登入流。
+5. **本機開發自動登入（可選，預設關閉）**：`POST /v1/auth/local-development-login` 僅在後端同時符合 `NODE_ENV="development"`、loopback 連線且設定 `DEV_AUTO_LOGIN_EMAIL`，且前端符合 `DEV`、`localhost`/`127.0.0.1`、`VITE_DEV_AUTO_LOGIN=true` 且無既有 token、無待驗信或待註冊流程時嘗試一次，失敗靜默退回正常未登入流。
 
 ### 前端會話狀態機與安全邊界
 
-- **明確狀態分層**：auth store 區分 `checking`、`authenticated`、`unauthenticated`、`connectionError` 與記憶體內暫存 `registration`。
-- **後端為唯一真理**：啟動與 F5 重整一律以 `GET /v1/auth/me` 核驗會話，不以 localStorage 有 token 或 Firebase `currentUser` 判定已登入。
+- **明確狀態分層**：產品會話分 `checking`、`authenticated`、`unauthenticated`、`connectionError`。無產品 JWT 時，只有待驗信 `verification` 與待同意 `registration` 由 Firebase SDK 在同分頁續存身分，應用只存階段。F5 恢復後重新判定，不重寄、不保存勾選、不自動提交註冊。
+- **後端為唯一真理**：已有產品 JWT 的啟動與 F5 重整只以 `GET /v1/auth/me` 核驗會話，不以 localStorage 有 token 或 Firebase `currentUser` 判定已登入。
 - **錯誤分流**：401 或帳號停權清除本機 token 導回 `/login`；網路、逾時或 5xx **保留 token** 導向 `/session-error` 提供重試。
 - **UI 與操作體驗**：未填 Firebase 設定時停用登入表單並顯示提示；已登入時由常駐 `AppHeader` 顯示使用者資訊與登出入口；登出清除本機 token、推進 session revision 並清理 Firebase Web 狀態；普通切換分頁或背景化**不得清空 session、卸載頁面或重置表單**。
 - **憑證隔離**：前端僅放公開 `VITE_FIREBASE_*`；後端私鑰（`FIREBASE_*`、`JWT_SECRET`、`DATABASE_*`、AI Key）嚴禁進入 `VITE_*` 或前端建置成品。
@@ -91,8 +93,16 @@
 - **外層工作區**：提供 4 支轉接腳本（`prj-all-dev.ps1`、`prj-dev.ps1`、`prj-build.ps1`、`prj-db-sync.ps1`，自動定位 `src/` 下唯一產品目錄）與新專案一鍵改名 `prj-rename.ps1`（替換目錄、套件 scope、DB 名、PM2 名與前端識別常數）。
 - **產品層**：
   - `prj-dev.ps1`（`-f`/`-b`，預設兩端）：於各端目錄開啟獨立 PowerShell 視窗執行 `pnpm run dev`。
-  - `prj-build.ps1`（`-f`/`-b`/`-i`，預設兩端）：`-i` 執行 `pnpm install --frozen-lockfile --prod=false`，後端接續執行離線 `db:generate`，再建置各端。
+  - `prj-build.ps1`：`-i` 一律先為兩端執行 `pnpm install --frozen-lockfile --prod=false`，不生成 Prisma Client。`-f`／`-b` 只選擇建置目標，預設建置兩端。
   - `prj-db-sync.ps1`（不接受參數）：於 `sources/backends` 依序執行 `db:generate` 與 `db:push`。
+
+首次建置從外層工作區依序執行（將 `my-app` 換成實際產品目錄名）。先建置前端，離線生成 Prisma Client 後才建置後端：
+
+```powershell
+.\prj-build.ps1 -i -f
+pnpm --dir src/my-app/sources/backends run db:generate
+.\prj-build.ps1 -b
+```
 
 ### 後端建置與開發監看
 
@@ -101,18 +111,19 @@
 
 ### Linux 部署腳本（`deploy.sh`、`deploy-frontend.sh`、`deploy-backend.sh`）
 
-採 `#!/bin/bash`、`set -euo pipefail`，參數規格為 `[-i] [--db] | -r`（`-r` 不可與 `-i` 或 `--db` 混用）：
+**範本現況**：三支腳本均採 `#!/bin/bash`、`set -e`。總入口的 `-r` 並非只重啟後端。
 
-| 腳本／參數 | 行為規格 |
+| 腳本／參數 | 實際行為 |
 | --- | --- |
-| `deploy.sh` | 一般部署執行一次 `git pull --ff-only`（設 `DEPLOY_SOURCE_READY=1` 避免子腳本重複 pull），依序呼叫 `deploy-frontend.sh` 與 `deploy-backend.sh` |
-| `deploy-frontend.sh` | 一般部署 pull 後注入 Git short SHA 至 `VITE_APP_RELEASE` 並建置靜態成品；`-i` 先執行 `pnpm install --frozen-lockfile --prod=false`；`-r` 不 pull／install，依現有來源重建 |
-| `deploy-backend.sh` | 一般部署 pull、注入 `APP_RELEASE`、build 並以 PM2 啟動／重啟；`-i` 執行 `pnpm install --frozen-lockfile --prod=false` 與 `db:generate`；`--db` 於 build 成功後停 PM2、執行 `db:push` 再啟動；`-r` 僅 `pm2 restart --update-env` |
+| `deploy.sh` | 先 `git pull`，再將全部參數依序轉交前端、後端腳本；一般部署連同子腳本共 pull 三次。 |
+| `deploy-frontend.sh` | 只辨識 `-i`（建置前執行 `pnpm install --frozen-lockfile --prod=false`）。即使收到 `-r` 仍 pull 並注入 Git short SHA 至 `VITE_APP_RELEASE` 建置。 |
+| `deploy-backend.sh` 非 `-r` | pull，`-i` 時安裝依賴，檢查 PDF 字型並視需要安裝。僅 `--db` 時於 build 前執行 `db:generate`。build 成功後 `pm2 stop`，有 `--db` 才接著 `db:push`，最後注入 `APP_RELEASE` 並 `pm2 start ... --update-env`。 |
+| `deploy-backend.sh -r` | 後端腳本略過 pull、安裝、生成、建置及 DB 同步，沿用目前 checkout 的 SHA，執行 `pm2 stop` 與 `pm2 start ... --update-env`。 |
 
-以上為腳本行為規格，不代表 Git pull、DB 同步或部署之執行授權。
+**架構設計目標**：`set -euo pipefail`、`[-i] [--db]` 與 `-r` 互斥、總入口只執行一次 `git pull --ff-only`（以 `DEPLOY_SOURCE_READY=1` 避免子腳本重拉）、`-r` 時前端只用現有來源重建而後端只做 `pm2 restart --update-env`。這些目標與上表現況有差異，不據此推定範本已實作或擅改腳本。Git pull、安裝、DB 同步或部署均依當次授權；不可為了單獨生成 Client 而加上 `--db`。
 
 ## 7. 工程驗證與安全原則
 
 - **標準檢查命令**：前後端各自維護 `check:boundaries`、`typecheck`、`lint`、`build`。
-- **驗證邊界**：靜態檢查、建置成功或 `/health` 回應正常，皆不代表登入、資料庫持久化或業務流程已驗收；只執行當次任務授權的驗證項目，不自行建立未要求的單元測試或 mock 測試基建。
+- **驗證邊界**：靜態檢查、建置成功或 `/health` 回應正常，皆不代表登入、資料庫持久化或業務流程已驗收；只執行當次任務授權的驗證項目。本機禁止新增、修改、維護或執行單元測試，也不得為此建立框架、依賴或接線；不自行建立未要求的 mock 測試基建。
 - **日誌與錯誤安全**：操作日誌經 sanitizer 遮蔽敏感資訊並保留實際訊息，禁止輸出 token、私鑰、密碼或敏感業務正文；設定與系統錯誤不回顯秘密值。

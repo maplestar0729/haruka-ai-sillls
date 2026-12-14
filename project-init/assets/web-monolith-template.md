@@ -1,6 +1,6 @@
 # Vue＋NestJS 模組化單體：目錄與生成範本
 
-本檔以可重用範本框架 `maple-architecture`（`G:\project\PoC\src\haruka-poc\projects\maple-architecture`）為基準，整理目錄結構、腳本入口與最小環境設定。詳細架構規則見 [架構設計](../references/web-monolith.md) 與 [Prisma 完整範本](prisma-template.md)。
+本檔以可重用範本框架 `maple-architecture`（`G:\project\PoC\src\haruka-poc\projects\maple-architecture`）為基準，整理目錄結構、腳本入口與最小環境設定。詳細架構規則見 [架構設計](../../web-monolith-spec/references/web-monolith.md) 與 [Prisma 完整範本](../../web-monolith-spec/assets/prisma-template.md)。
 
 > 註：完整可執行腳本與設定檔請直接以 `maple-architecture` 範本框架為準；新專案建議直接複製框架並執行 `prj-rename.ps1`（或透過 `project-scaffold` 技能）完成替換。
 
@@ -26,9 +26,9 @@
    ├─ README.md
    ├─ .gitignore
    ├─ prj-dev.ps1                        # -f / -b；預設兩端開獨立視窗
-   ├─ prj-build.ps1                      # -f / -b / -i；-i 含後端離線 db:generate
+   ├─ prj-build.ps1                      # -f / -b 選建置端；-i 安裝兩端依賴
    ├─ prj-db-sync.ps1                    # 獨立 DB 同步（db:generate → db:push）
-   ├─ deploy.sh                          # Linux 部署總入口（僅 pull 一次）
+   ├─ deploy.sh                          # Linux 部署總入口；總腳本與子腳本各自 pull
    ├─ deploy-frontend.sh
    ├─ deploy-backend.sh
    └─ sources/
@@ -79,8 +79,8 @@
 
 | 工作目錄 | 指令 | 用途 |
 | --- | --- | --- |
-| 外層工作區 | `.\prj-rename.ps1 -Name <slug> -DisplayName "<name>"` | 複製框架後一鍵替換目錄、套件 scope、DB、PM2 與識別常數 |
-| 外層／產品層 | `.\prj-build.ps1 [-f] [-b] [-i]` | 安裝（後端自動跑離線 `db:generate`）並建置 |
+| 外層工作區 | `.\prj-rename.ps1 -Name <slug> -DisplayName "<name>"` | 只在副本改名；其他選填參數及查核見 [project-scaffold](../../project-scaffold/SKILL.md) |
+| 外層／產品層 | `.\prj-build.ps1 [-f] [-b] [-i]` | `-i` 安裝兩端依賴，不生成 Prisma Client；首次建置見[架構設計 §6](../../web-monolith-spec/references/web-monolith.md#6-本地-powershell-與-linux-部署腳本) |
 | 外層／產品層 | `.\prj-dev.ps1 [-f] [-b]`／`.\prj-all-dev.ps1` | 分別開啟 PowerShell 視窗啟動前後端 |
 | 外層／產品層 | `.\prj-db-sync.ps1` | 依序執行 `db:generate` 與 `db:push`（須另獲 DB 授權） |
 | `sources/backends/` | `pnpm run check:boundaries`／`typecheck`／`lint`／`build` | 後端邊界、型別、Lint 與彙整建置 |

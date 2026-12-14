@@ -18,7 +18,11 @@ description: 從指定的專案範本複製並建立新專案骨架，替換產�
 ## 範本來源與替換清冊
 
 - **範本位置**：預設 `G:\project\PoC\src\haruka-poc\projects\maple-architecture`（或依使用者指定之本機絕對路徑／Git repo）
-- **必換佔位符**（依當次使用者需求填入，未指定項先保留或詢問，不自行臆測）：
+- **預設範本**：`maple-architecture` 依既有產品與前端目錄推導舊識別，並非空白佔位符。先核對外層 `prj-rename.ps1` 和 README，記下來源識別與目標值：
+  - `-Name` 必填，使用小寫 kebab-case，決定 `src/<Name>/`、套件 scope `@<Name>` 與產品 slug。
+  - `-DisplayName`、`-ClientName`、`-DbName`、`-Pm2Name` 依需求傳入。省略時腳本分別由名稱推導顯示名、沿用前端目錄名、以底線化名稱加 `_db`、以名稱加 `-api`。
+  - `-BasePort` 選填，指定時依序配置 API、前端 dev、preview 三個連續埠；未指定沿用原值。
+- **其他使用佔位符的範本**：依實際範本及使用者要求建立對照，未指定且無既定值時先保留或詢問，不自行臆測。常見欄位如下：
 
 | 佔位符 | 說明 | 範例 |
 | --- | --- | --- |
@@ -32,8 +36,9 @@ description: 從指定的專案範本複製並建立新專案骨架，替換產�
 
 1. **檢查目標路徑**：確認使用者指定的目標目錄不存在或為空；若已有檔案，先回報並停止，不得直接覆蓋。
 2. **複製範本**：將來源範本完整複製到目標路徑（排除 `.git/`、`node_modules/`、`dist/`、`.env*` 真實設定檔）。
-3. **批次替換佔位符**：
-   - 依上表替換所有設定檔、程式碼、PS1、deploy shell、`.env.example` 與資料夾／檔名中的佔位符。
+3. **只在目標副本改名**：
+   - `maple-architecture`：在副本外層根目錄執行 `.\prj-rename.ps1 -Name <slug>`，按清冊傳入選填參數。保留 `.env.example`。腳本查找 `docs/architecture/system.md`，另核對副本實際的 `document/architecture/system.md`、README 與 `AGENTS.md`，校正現行路徑與識別，不改歷史紀錄。
+   - 其他範本：依其改名機制或實際佔位符，替換設定檔、程式碼、PS1、deploy shell、`.env.example` 與資料夾／檔名中的識別。
    - 確保所有 `.ps1` 檔案維持 **UTF-8 with BOM** 編碼。
 4. **對齊專案規範**：
    - 依 `project-init` 原則更新目標根目錄的 `AGENTS.md`，寫明實際路徑與 `plans/未執行/`、`plans/已執行/` 分層。
@@ -43,7 +48,7 @@ description: 從指定的專案範本複製並建立新專案骨架，替換產�
 
 交付前必須執行以下靜態查核，並在對話中回報實際結果：
 
-1. 全目錄搜尋所有佔位符（如 `<PRODUCT_NAME>` 等），確認殘留數為 **0**。
+1. 對照清冊核實產品與前端目錄、套件 scope、`SERVICE_SLUG`／`APP_SLUG`、品牌、token／locale 儲存鍵、DB 名稱與 PM2 名稱。指定 `-BasePort` 時核對三個埠、Vite proxy 及 CORS 來源。使用佔位符的範本另查所有應替換項，確認殘留數為 **0**。
 2. 確認目標目錄內沒有誤複製 `.git/`、`node_modules/`、`dist/` 或真實 `.env`。
 3. 確認 `package.json`、`pnpm-workspace.yaml`、`prj-*.ps1`、`deploy*.sh` 內沒有殘留來源範本名稱或 `npm` 指令。
-4. 列出已建立的根目錄路徑、替換完成的參數對照表，以及後續需由使用者手動執行的步驟（如填寫 `.env`、`pnpm install`、`db:generate`）。
+4. 列出已建立的根目錄路徑、實際參數對照及後續手動步驟。`maple-architecture` 首次建置依[建置順序](../web-monolith-spec/references/web-monolith.md#6-本地-powershell-與-linux-部署腳本)說明安裝、前端建置、離線生成 Prisma Client 與後端建置。
