@@ -36,7 +36,7 @@ SUMMARY: <精簡結論，含實際受阻與未決；不得宣告未驗證結果�
 ### `RECHECK_EVIDENCE` 附加欄位
 
 ```text
-AC_R_BASIS: <同補驗 Brief：本次 ID → 需釐清的判定與缺口 → 取證終點；新增必驗項另附來源或影響鏈。純 SCOPE／工程／格式補查列對應缺口即可>
+AC_R_BASIS: <同補驗 Brief：本次必要 ID → 判定缺口 → 合法可行方式 → 取證終點；新增項附 AC 來源或邏輯直接影響鏈。純 SCOPE／工程／格式列缺口及補法；無可行方式者列受阻，不派工>
 ASSIGNMENTS: <職責、模型、Evidence 目標路徑及必要順序>
 EVIDENCE_PATHS: <原 Brief 與相關有效／相反 Evidence 路徑>
 REMAINING_IDS: <待補驗／待修復／跨 Unit 延後的 ID>
