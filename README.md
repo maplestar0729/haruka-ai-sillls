@@ -56,6 +56,7 @@ git clone https://github.com/maplestar0729/haruka-ai-skills.git
 | [business-flow-review-fix](business-flow-review-fix/SKILL.md) | 業務驗收、授權範圍內修復及重驗 |
 | [layered-business-review](layered-business-review/SKILL.md) | 獨立靜態、實機、工程蒐證與最終裁決 |
 | [refactoring-behavior-preservation](refactoring-behavior-preservation/SKILL.md) | 重構前後的既有行為保全 |
+| [clean-slate-rewrite](clean-slate-rewrite/SKILL.md) | 手動指定的從零重寫輔助技能：先依需求設計，保留採白名單，刪除舊實作後查清有無殘留 |
 
 ### 專案與文件治理
 
@@ -75,6 +76,10 @@ git clone https://github.com/maplestar0729/haruka-ai-skills.git
 **執行計畫**
 
 > 使用 execute-plan 技能，執行我指定的計畫，依計畫進行必要工程驗證。
+
+**從零重寫（輔助規劃）**
+
+> 搭配 clean-slate-rewrite，只規劃訂單運費計算核心的完全重寫。新規則為每單固定 60 元，淘汰舊計價決策，保留訂單查詢與已成交金額。先寫新設計，再盤點換接和刪除項目。
 
 **獨立業務驗收（不修碼）**
 
