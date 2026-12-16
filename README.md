@@ -15,7 +15,7 @@
 將 Repository 複製到本機：
 
 ```bash
-git clone https://github.com/maplestar0729/haruka-ai-sillls.git
+git clone https://github.com/maplestar0729/haruka-ai-skills.git
 ```
 
 在支援 Agent Skills 的開發工具（例如 Codex 或 Claude Code）中，依工具及版本的技能探索規則，將本 Repository 的技能資料夾與 `_shared/` 一起放入該工具可讀取的技能根目錄。也可直接在 AI 開發工具中指定本機 `SKILL.md` 的完整路徑，要求代理依該技能執行。
@@ -89,7 +89,7 @@ git clone https://github.com/maplestar0729/haruka-ai-sillls.git
 ## 目錄結構
 
 ```text
-haruka-ai-sillls/
+haruka-ai-skills/
 ├── _shared/                  # 共用工作原則、驗收及審查規格
 ├── plan-web/
 │   ├── SKILL.md
